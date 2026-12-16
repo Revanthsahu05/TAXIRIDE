@@ -1,10 +1,12 @@
 const axios = require("axios");
 const captainmodel = require("../models/captain-model");
 const redis = require("../db/redis");
+const { ORS_BASE_URL, MAPS_BASE_URL } = require("../config/env");
+
 module.exports.getlocation = async (address) => {
   const apikey = process.env.MAPS_API_KEY;
   const encodedAddress = encodeURIComponent(address);
-  const url = `https://api.maptiler.com/geocoding/${encodedAddress}.json?key=${apikey}`;
+  const url = `${MAPS_BASE_URL}/geocoding/${encodedAddress}.json?key=${apikey}`;
   try {
     const response = await axios.get(url);
     const data = response.data;
@@ -30,7 +32,7 @@ module.exports.getdistance = async (
     throw new Error("All coordinates are required");
   }
   const apikey = process.env.ORS_API_KEY;
-  const url = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${apikey}&start=${originLong},${originLat}&end=${destinationLong},${destinationLat}`;
+  const url = `${ORS_BASE_URL}/v2/directions/driving-car?api_key=${apikey}&start=${originLong},${originLat}&end=${destinationLong},${destinationLat}`;
   
   try {
     const response = await axios.get(url);
@@ -61,7 +63,7 @@ module.exports.getsuggest = async (input) => {
   }
   const apikey = process.env.MAPS_API_KEY;
   const encodedInput = encodeURIComponent(input);
-  const url = `https://api.maptiler.com/geocoding/${encodedInput}.json?key=${apikey}`;
+  const url = `${MAPS_BASE_URL}/geocoding/${encodedInput}.json?key=${apikey}`;
   try {
     const response = await axios.get(url);
     const data = response.data;

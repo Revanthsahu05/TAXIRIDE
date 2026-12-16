@@ -51,8 +51,7 @@ const rideschema = new mongoose.Schema({
     },
     completedAt: {
         type: Date,
-        default: null,
-        expires: 60 * 60 * 24 * 2
+        default: null
     }
 }, { timestamps: true });
 

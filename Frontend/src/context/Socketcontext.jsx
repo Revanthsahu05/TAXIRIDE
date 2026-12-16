@@ -2,7 +2,9 @@ import React, { createContext, useEffect, useRef } from "react";
 import { io } from "socket.io-client";
 
 export const SocketContext = createContext();
-const socket = io(`${import.meta.env.VITE_BASE_URL}`);
+const socket = io(import.meta.env.VITE_BASE_URL || undefined, {
+  withCredentials: true,
+});
 
 const SocketProvider = ({ children }) => {
   const lastJoinData = useRef(null);
@@ -31,7 +33,17 @@ const SocketProvider = ({ children }) => {
 
   const sendmessage = (eventname, message) => {
     if (eventname === "join") {
+      const isNewIdentity =
+        !lastJoinData.current ||
+        lastJoinData.current.userid !== message?.userid ||
+        lastJoinData.current.usertype !== message?.usertype;
       lastJoinData.current = message;
+
+      // Reconnect when identity changes so handshake carries the latest HTTP-only auth cookie
+      if (isNewIdentity && socket.connected) {
+        socket.disconnect().connect();
+        return;
+      }
     }
     socket.emit(eventname, message);
   };

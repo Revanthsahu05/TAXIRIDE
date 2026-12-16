@@ -8,6 +8,7 @@ const { sendOtpEmail } = require('../services/email-service');
 const { generateOtp } = require('../utils/generateOtp');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const { setAuthCookies, clearAuthCookies } = require('../utils/cookies');
 
 module.exports.userregister = async (req, res, next) => {
   try {
@@ -104,14 +105,7 @@ module.exports.verifyOtp = async (req, res, next) => {
     // Store refresh token in Redis for 7 days (604800 seconds)
     await redis.set(`refresh_token:${user._id}`, refreshToken, { ex: 7 * 24 * 3600 });
 
-    res.cookie("token", accessToken, {
-      httpOnly: true,
-      maxAge: 15 * 60 * 1000, // 15 mins
-    });
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 3600 * 1000, // 7 days
-    });
+    setAuthCookies(res, accessToken, refreshToken);
 
     res.status(201).json({ user, token: accessToken, refreshToken });
 
@@ -144,14 +138,7 @@ module.exports.userlogin = async (req, res, next) => {
     // Store refresh token in Redis for 7 days
     await redis.set(`refresh_token:${user._id}`, refreshToken, { ex: 7 * 24 * 3600 });
 
-    res.cookie("token", accessToken, {
-      httpOnly: true,
-      maxAge: 15 * 60 * 1000, // 15 mins
-    });
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 3600 * 1000, // 7 days
-    });
+    setAuthCookies(res, accessToken, refreshToken);
 
     res.status(200).json({ user, token: accessToken, refreshToken });
   } catch (error) {
@@ -189,8 +176,7 @@ module.exports.logout = async (req, res, next) => {
       await redis.del(`refresh_token:${req.user._id}`);
     }
 
-    res.clearCookie("token");
-    res.clearCookie("refreshToken");
+    clearAuthCookies(res);
     res.status(200).json({ message: "Logged out successfully" });
   } catch (error) {
     next(error);
@@ -229,14 +215,7 @@ module.exports.refreshToken = async (req, res, next) => {
     // Rotate refresh token in Redis for 7 days
     await redis.set(`refresh_token:${user._id}`, newRefreshToken, { ex: 7 * 24 * 3600 });
 
-    res.cookie("token", newAccessToken, {
-      httpOnly: true,
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 3600 * 1000,
-    });
+    setAuthCookies(res, newAccessToken, newRefreshToken);
 
     return res.status(200).json({ token: newAccessToken, refreshToken: newRefreshToken });
   } catch (error) {
@@ -252,16 +231,10 @@ module.exports.googleCallback = async (req, res) => {
 
     await redis.set(`refresh_token:${user._id}`, refreshToken, { ex: 7 * 24 * 3600 });
 
-    res.cookie("token", accessToken, {
-      httpOnly: true,
-      maxAge: 15 * 60 * 1000,
-    });
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 3600 * 1000,
-    });
+    setAuthCookies(res, accessToken, refreshToken);
 
-    res.redirect(`${process.env.FRONTEND_URL || 'http://localhost:5173'}/google-callback?status=success&type=user`);
+    const frontendUrl = process.env.FRONTEND_URL || "";
+    res.redirect(`${frontendUrl}/google-callback?status=success&type=user`);
   } catch (error) {
     res.status(500).json({ message: "Internal Server Error" });
   }

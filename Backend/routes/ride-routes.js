@@ -3,8 +3,9 @@ const ridecontroller = require('../controllers/ride-controller')
 const router = express.Router()
 const auth = require('../middlewares/auth-middleware')
 const { body, query } = require('express-validator')
+const { mapsAndRideLimiter } = require('../middlewares/rate-limit-middleware')
 router.post(
-  "/create", auth.auth,
+  "/create", mapsAndRideLimiter, auth.auth,
   body("pickup")
     .isString()
     .isLength({ min: 3 })
@@ -17,6 +18,7 @@ router.post(
 );
 router.get(
   "/fare",
+  mapsAndRideLimiter,
   auth.auth,
   query("pickup")
     .isString()

@@ -1,27 +1,98 @@
 const socketio = require("socket.io");
+const jwt = require("jsonwebtoken");
 const redis = require("./db/redis");
+const { corsOriginValidator } = require("./config/env");
 
 let io;
+
+function parseCookies(cookieHeader) {
+  const cookies = {};
+  if (!cookieHeader || typeof cookieHeader !== "string") return cookies;
+  for (const part of cookieHeader.split(";")) {
+    const eqIndex = part.indexOf("=");
+    if (eqIndex === -1) continue;
+    const key = part.slice(0, eqIndex).trim();
+    const val = part.slice(eqIndex + 1).trim();
+    if (key) {
+      try {
+        cookies[key] = decodeURIComponent(val);
+      } catch {
+        cookies[key] = val;
+      }
+    }
+  }
+  return cookies;
+}
+
+async function resolveSocketUserId(socket) {
+  const cookies = parseCookies(socket.handshake.headers?.cookie);
+  const accessToken = cookies.token || socket.handshake.auth?.token;
+
+  if (accessToken) {
+    try {
+      const isBlacklisted = await redis.get(`blacklist:${accessToken}`);
+      if (!isBlacklisted) {
+        const decoded = jwt.verify(accessToken, process.env.JWT_SECRET);
+        if (decoded?._id) return decoded._id.toString();
+      }
+    } catch {
+      // Fall through to refreshToken check if access token expired
+    }
+  }
+
+  const refreshToken = cookies.refreshToken;
+  if (refreshToken) {
+    try {
+      const refreshSecret = process.env.JWT_REFRESH_SECRET || `${process.env.JWT_SECRET}_refresh`;
+      const decoded = jwt.verify(refreshToken, refreshSecret);
+      if (decoded?._id) {
+        const savedToken = await redis.get(`refresh_token:${decoded._id}`);
+        if (savedToken && savedToken === refreshToken) {
+          return decoded._id.toString();
+        }
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
 
 function initializeSocket(server) {
   io = socketio(server, {
     cors: {
-      origin: "*",
+      origin: corsOriginValidator,
       methods: ["GET", "POST"],
+      credentials: true,
     },
   });
 
-  io.on("connection", (socket) => {
-    console.log(`[Socket] Client connected: ${socket.id}`);
+  // Authenticate socket handshake via HTTP-only JWT cookie when available
+  io.use(async (socket, next) => {
+    try {
+      socket.authUserId = await resolveSocketUserId(socket);
+    } catch {
+      socket.authUserId = null;
+    }
+    next();
+  });
 
-    // Join in-memory room for user or captain (zero database writes)
+  io.on("connection", (socket) => {
+    console.log(`[Socket] Client connected: ${socket.id} (auth: ${socket.authUserId || "guest"})`);
+
+    // Join in-memory room for authenticated user or captain (zero database writes)
     socket.on("join", (data) => {
       const { userid, usertype } = data || {};
-      if (!userid || !usertype) {
+      if (!userid || (usertype !== "user" && usertype !== "captain")) {
         return;
       }
 
       const idStr = userid.toString();
+      if (!socket.authUserId || socket.authUserId !== idStr) {
+        return socket.emit("error", "Unauthorized socket room join");
+      }
+
       const roomName = `${usertype}:${idStr}`;
 
       // Join both the namespaced room (user:<id> or captain:<id>) and raw id
@@ -36,16 +107,30 @@ function initializeSocket(server) {
 
     socket.on("update-location-captain", async (data) => {
       const { captainid, location } = data || {};
-      if (!captainid || !location?.ltd || !location?.lng) {
+      const lat = Number(location?.ltd);
+      const lng = Number(location?.lng);
+      if (
+        !captainid ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 ||
+        lat > 90 ||
+        lng < -180 ||
+        lng > 180
+      ) {
         return socket.emit("error", "invalid data for location update");
       }
-      try {
-        const idStr = captainid.toString();
 
+      const idStr = captainid.toString();
+      if (!socket.authUserId || socket.authUserId !== idStr) {
+        return socket.emit("error", "Unauthorized location update");
+      }
+
+      try {
         // 1. In-memory Geospatial index update in Redis (zero MongoDB disk writes)
         await redis.geoadd("captains:locations", {
-          longitude: Number(location.lng),
-          latitude: Number(location.ltd),
+          longitude: lng,
+          latitude: lat,
           member: idStr,
         });
 
@@ -100,8 +185,16 @@ function sendMessageToCaptain(captainId, messageobject) {
   }
 }
 
+function closeSocket() {
+  if (!io) return Promise.resolve();
+  return new Promise((resolve) => {
+    io.close(() => resolve());
+  });
+}
+
 module.exports = {
   initializeSocket,
+  closeSocket,
   sendmessagetosocketid,
   sendMessageToUser,
   sendMessageToCaptain,

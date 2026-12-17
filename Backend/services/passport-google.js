@@ -3,7 +3,6 @@ const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const userModel = require('../models/user-model');
 const captainModel = require('../models/captain-model');
 const crypto = require('crypto');
-const bcrypt = require('bcrypt');
 
 const generateRandomPassword = () => crypto.randomBytes(16).toString('hex');
 

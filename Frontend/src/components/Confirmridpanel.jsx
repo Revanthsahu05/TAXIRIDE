@@ -1,5 +1,3 @@
-import React from "react";
-
 const Confirmridpanel = (prps) => {
     const getVehicleImage = (type) => {
       if (type === "car") {

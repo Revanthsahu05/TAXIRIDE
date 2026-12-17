@@ -97,13 +97,13 @@
 // }
 
 // export default Finishride
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { captaindatacontext } from "../context/Captaincontext";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const Finishride = (props) => {
-  const { ride, captain } = useContext(captaindatacontext);
+  const { ride } = useContext(captaindatacontext);
   const navigate = useNavigate();
 
   const onfinish = async () => {

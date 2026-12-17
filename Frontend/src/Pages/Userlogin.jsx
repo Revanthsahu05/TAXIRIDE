@@ -1,27 +1,17 @@
-import React, { useContext, useState } from "react";
+import { useState } from "react";
 import home from "../assets/home.png";
-import { Link } from "react-router-dom";
-import { Userdatacontext } from "../context/Usercontext";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 const Userlogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [userdata, setuserdata] = useState({});
   const navigate = useNavigate();
-  const { user, setuser } = useContext(Userdatacontext);
   const submitHandler = async (e) => {
     e.preventDefault(); //prevent default form submissions
     try {
-      setuserdata({
-        email: email,
-        password: password,
-      });
       const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/users/login`, { email, password });
       // console.log(response) we gaet first name,lastname id token in the response
       if (response.status === 201) {
-        const data = response.data
-        setuser(data.user)
         navigate('/home')
       }
       setEmail("");
@@ -44,7 +34,7 @@ const Userlogin = () => {
             className="h-10"
           />
         </div>
-        <h3 className="text-lg mb-2">What's your Email</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Email</h3>
         <input
           required
           value={email}
@@ -77,7 +67,7 @@ const Userlogin = () => {
           Continue with Google
         </button>
         <p className="mt-4">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link className="text-[#090b6fee]  font-medium" to="/Usersignup">
             Create new Account
           </Link>

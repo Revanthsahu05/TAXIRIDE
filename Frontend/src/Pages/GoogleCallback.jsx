@@ -1,13 +1,9 @@
-import React, { useEffect, useContext } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Userdatacontext } from '../context/Usercontext';
-import { captaindatacontext } from '../context/Captaincontext';
 
 const GoogleCallback = () => {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
-    const { setUser } = useContext(Userdatacontext);
-    const { setCaptain } = useContext(captaindatacontext);
 
     useEffect(() => {
         const status = searchParams.get('status');

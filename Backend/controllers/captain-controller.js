@@ -2,7 +2,6 @@ const { validationResult } = require("express-validator");
 const Captain = require("../models/captain-model");
 const PendingCaptain = require("../models/pending-captain-model");
 const redis = require("../db/redis");
-const { createcaptain } = require("../services/captain-services");
 const { sendOtpEmail } = require("../services/email-service");
 const dbgr = require("debug")("development:controllers:captain-controller");
 const jwt = require("jsonwebtoken");
@@ -34,7 +33,7 @@ module.exports.registerCaptain = async (req, res, next) => {
     // Hash OTP
     const otpHash = await bcrypt.hash(otp, 10);
 
-    const pendingCaptain = await PendingCaptain.create({
+    await PendingCaptain.create({
       fullname: {
         firstname,
         lastname
@@ -46,7 +45,7 @@ module.exports.registerCaptain = async (req, res, next) => {
 
     try {
       await sendOtpEmail(email, otp);
-    } catch (msgError) {
+    } catch (_msgError) {
       console.warn("⚠️ Email failed to send (Check credentials).");
     }
 
@@ -156,7 +155,9 @@ module.exports.logout = async (req, res, next) => {
           const nowInSec = Math.floor(Date.now() / 1000);
           remainingTime = Math.max(decoded.exp - nowInSec, 1);
         }
-      } catch (e) {}
+      } catch (_e) {
+        // Fallback to default 15m TTL if token decode fails
+      }
 
       // Blacklist access token in Redis
       await redis.set(`blacklist:${token}`, "1", { ex: remainingTime });
@@ -188,7 +189,7 @@ module.exports.refreshToken = async (req, res, next) => {
     let decoded;
     try {
       decoded = jwt.verify(refreshToken, refreshSecret);
-    } catch (err) {
+    } catch (_err) {
       return res.status(401).json({ message: "Invalid or expired refresh token" });
     }
 

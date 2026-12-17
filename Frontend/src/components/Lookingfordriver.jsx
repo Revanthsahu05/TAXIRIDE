@@ -1,5 +1,4 @@
 
-import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useContext } from "react";
 import { Userdatacontext } from "../context/Usercontext";
@@ -9,7 +8,7 @@ const Lookingfordriver = (props) => {
     props.setvechilef(false);
     props.setcrpanel(true);
     try {
-      const response = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_BASE_URL}/ride/updatecancel`,
         {
           rideid: ridedata._id,

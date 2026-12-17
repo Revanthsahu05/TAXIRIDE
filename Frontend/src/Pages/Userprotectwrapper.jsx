@@ -1,10 +1,10 @@
-import React, { useEffect, useContext, useState } from "react";
+import { useEffect, useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Userdatacontext } from "../context/Usercontext";
 import axios from "axios";
 
 const UserProtectWrapper = ({ children }) => {
-  const { user, setuser } = useContext(Userdatacontext);
+  const { setuser } = useContext(Userdatacontext);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
 

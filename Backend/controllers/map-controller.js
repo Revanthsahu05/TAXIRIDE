@@ -9,7 +9,7 @@ module.exports.getcoordinates=async(req,res,next)=>{
     try{
         const coordinates=await mapservice.getlocation(address)
         res.status(200).json(coordinates);
-    }catch(error){
+    }catch(_error){
         res.status(404).json({message:'coordinates error'})
     }
 }
@@ -46,7 +46,7 @@ module.exports.getSuggestions = async function (req, res, next) {
   try {
     const suggestions = await mapservice.getsuggest(input);
     res.status(200).json(suggestions);
-  } catch (error) {
+  } catch (_error) {
     res.status(500).json({ message: "Suggestion error" });
   }
 };

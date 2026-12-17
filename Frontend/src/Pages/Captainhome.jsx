@@ -1,12 +1,9 @@
-import React, { useEffect } from 'react'
-import { Link } from 'react-router-dom';
+import { useEffect, useState, useRef, useContext } from 'react'
 import Captaindetail from '../components/Captaindetail';
 import axios from 'axios';
 import Ridepopup from '../components/Ridepopup';
 import gsap from 'gsap';
 import { useGSAP } from "@gsap/react";
-import { useState, useRef } from 'react';
-import { useContext } from 'react';
 import Confirmridepopup from '../components/Confirmridepopup';
 import { SocketContext } from '../context/Socketcontext';
 import { captaindatacontext } from '../context/Captaincontext';
@@ -18,7 +15,7 @@ const Captainhome = () => {
   const [confirmridepopup, setconfirmridepopup] = useState(false)
   const ridepopupref = useRef(null)
   const cridepopupref = useRef(null)
-  const { socket, sendmessage, recievemessage } = useContext(SocketContext);
+  const { socket, sendmessage } = useContext(SocketContext);
   const { captain, ride, setride } = useContext(captaindatacontext)
   const navigate = useNavigate();
   useEffect(() => {
@@ -99,7 +96,7 @@ const Captainhome = () => {
 
   async function confirmride() {
     try {
-      const response = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_BASE_URL}/ride/confirmride`,
         {
           rideid: ride._id,

@@ -1,10 +1,10 @@
-import React, { useEffect, useContext, useState } from "react";
+import { useEffect, useContext, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { captaindatacontext } from "../context/Captaincontext";
 import axios from "axios";
 
 const CaptainProtectWrapper = ({ children }) => {
-  const { captain, setCaptain } = useContext(captaindatacontext);
+  const { setCaptain } = useContext(captaindatacontext);
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(true);

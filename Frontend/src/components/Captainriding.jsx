@@ -1,4 +1,4 @@
-import React, { useState, useRef, useContext, useEffect } from "react";
+import { useState, useRef, useContext, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Finishride from "./Finishride";
 import axios from "axios";
@@ -11,7 +11,7 @@ const Captainriding = () => {
   const navigate = useNavigate();
   const [finishridepanel, setFinishridepanel] = useState(false);
   const finishridepanelref = useRef(null);
-  const { ride, setride, captain } = useContext(captaindatacontext);
+  const { ride, setride } = useContext(captaindatacontext);
 
   useEffect(() => {
     if (!ride || !ride._id) {

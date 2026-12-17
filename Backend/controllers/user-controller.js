@@ -1,6 +1,5 @@
 const dbgr = require("debug")("development:controllers:user-controller");
 const usermodel = require("../models/user-model");
-const { createuser } = require("../services/user-services");
 const { validationResult } = require("express-validator");
 const redis = require("../db/redis");
 const pendingUserModel = require('../models/pending-user-model');
@@ -17,7 +16,6 @@ module.exports.userregister = async (req, res, next) => {
       return res.status(400).json({ errors: errors.array() });
     }
     const { fullname, password, email } = req.body;
-    const { firstname, lastname } = fullname;
 
     const exist = await usermodel.findOne({ email });
     if (exist) {
@@ -53,7 +51,7 @@ module.exports.userregister = async (req, res, next) => {
     try {
       await sendOtpEmail(email, otp);
       console.log("👉 Email Sent Successfully");
-    } catch (msgError) {
+    } catch (_msgError) {
       console.warn("⚠️ Email failed to send (Check credentials).");
     }
 
@@ -165,7 +163,9 @@ module.exports.logout = async (req, res, next) => {
           const nowInSec = Math.floor(Date.now() / 1000);
           remainingTime = Math.max(decoded.exp - nowInSec, 1);
         }
-      } catch (e) {}
+      } catch (_e) {
+        // Fallback to default 15m TTL if token decode fails
+      }
 
       // Blacklist access token in Redis until its expiration
       await redis.set(`blacklist:${token}`, "1", { ex: remainingTime });
@@ -194,7 +194,7 @@ module.exports.refreshToken = async (req, res, next) => {
     let decoded;
     try {
       decoded = jwt.verify(refreshToken, refreshSecret);
-    } catch (err) {
+    } catch (_err) {
       return res.status(401).json({ message: "Invalid or expired refresh token" });
     }
 
@@ -235,7 +235,7 @@ module.exports.googleCallback = async (req, res) => {
 
     const frontendUrl = process.env.FRONTEND_URL || "";
     res.redirect(`${frontendUrl}/google-callback?status=success&type=user`);
-  } catch (error) {
+  } catch (_error) {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };

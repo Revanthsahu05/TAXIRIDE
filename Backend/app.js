@@ -19,7 +19,6 @@ const app = express();
 const users = require('./routes/user-routes');
 const connectdb = require('./db/db');
 const redis = require('./db/redis');
-const session = require("express-session");
 const passport = require('passport');
 require('./services/passport-google'); // Configure passport strategies
 const captain = require('./routes/captain-routes');
@@ -80,7 +79,7 @@ app.get("/health", async (req, res) => {
   try {
     const pong = await redis.ping();
     redisReady = pong === "PONG";
-  } catch (err) {
+  } catch (_err) {
     redisReady = false;
   }
 

@@ -1,17 +1,13 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import home from "../assets/home.png";
-import { Userdatacontext } from "../context/Usercontext";
 import axios from 'axios'
-import { useContext } from "react";
 const Usersignup = () => {
   const navigate = useNavigate();
-  const { user, setuser } = useContext(Userdatacontext);
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
   const [firstname, setfirstname] = useState("");
   const [lastname, setlastname] = useState("");
-  const [userdata, setuserdata] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const submithandler = async (e) => {
     e.preventDefault();
@@ -63,7 +59,7 @@ const Usersignup = () => {
             className="h-10"
           />
         </div>
-        <h3 className="text-lg mb-2">What's your Name</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Name</h3>
         <div className="flex gap-4">
           <input
             required
@@ -85,7 +81,7 @@ const Usersignup = () => {
             className="bg-[#f1f0f0e3] font-normal border-2 border-yellow-200 rounded px-2 py-3 w-1/2"
           />
         </div>
-        <h3 className="text-lg mb-2">What's your Email</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Email</h3>
         <input
           required
           type="email"

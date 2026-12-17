@@ -1,10 +1,7 @@
-import React, { useEffect } from "react";
-import Userlogout from "./Userlogout";
-import { useContext } from "react";
+import { useEffect, useContext, useState, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import axios from "axios";
-import { useState, useRef } from "react";
 import "remixicon/fonts/remixicon.css";
 import Locationsearchpanel from "../components/Locationsearchpanel";
 import Vechilepanel from "../components/Vechilepanel";
@@ -13,10 +10,7 @@ import Lookingfordriver from "../components/Lookingfordriver";
 import Waitingfordriver from "../components/Waitingfordriver";
 import { SocketContext } from "../context/Socketcontext";
 import { Userdatacontext } from "../context/Usercontext";
-import { Socket } from "socket.io-client";
-import { Navigate } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import RideCompletedPage from "./RideCompletedPage";
 import Livetracking from "../components/Livetracking";
 const Home = () => {
   const [pickup, setpickup] = useState("");
@@ -40,7 +34,7 @@ const Home = () => {
   const [success, setsuccess] = useState(null);
   const [vechiletype, setvechiletype] = useState(null);
   const [amt, setamt] = useState(null);
-  const { sendmessage, recievemessage, socket } = useContext(SocketContext);
+  const { sendmessage, socket } = useContext(SocketContext);
   const { user, ridedata, setridedata } = useContext(Userdatacontext);
   const navigate = useNavigate();
 
@@ -103,9 +97,8 @@ const Home = () => {
     socket.on("ridecompleted", handleRideCompleted);
   }, []);
   useEffect(() => {
-    socket.on("ridestarted", (ride) => {
+    socket.on("ridestarted", () => {
       setwaitingfordriver(false);
-      // console.log(ride);
       navigate("/riding");
     });
   }, [navigate, socket]);

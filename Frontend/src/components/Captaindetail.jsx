@@ -1,5 +1,5 @@
 
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { captaindatacontext } from "../context/Captaincontext";
 
 const Captaindetail = () => {

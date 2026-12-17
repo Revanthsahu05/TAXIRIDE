@@ -1,4 +1,3 @@
-import React from "react";
 import axios from "axios";
 import { useContext } from "react";
 import { Userdatacontext } from "../context/Usercontext";
@@ -7,7 +6,7 @@ const Waitingfordriver = (props) => {
   const handleclick = async () => {
     props.setwaitingfordriver(false);
     try {
-      const response = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_BASE_URL}/ride/cancelride`,
         {
           rideid: ridedata._id,

@@ -1,14 +1,9 @@
-import React, { useContext, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import home from "../assets/home.png";
-import { Userdatacontext } from "../context/Usercontext";
-import { captaindatacontext } from "../context/Captaincontext";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
 const Captainsignup = () => {
   const navigate = useNavigate()
-  const { captain, setCaptain } = useContext(captaindatacontext);
-  const user = useContext(Userdatacontext);
 
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
@@ -30,7 +25,6 @@ const Captainsignup = () => {
       });
       const response = await axios.post(`${import.meta.env.VITE_BASE_URL}/captain/register`, captain)
       if (response.status === 201 || response.status === 200) {
-        const data = response.data
         navigate('/captain-verification', { state: { email: email } })
       }
     } catch (error) {
@@ -52,7 +46,7 @@ const Captainsignup = () => {
             className="h-10"
           />
         </div>
-        <h3 className="text-lg mb-2">What's your Name</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Name</h3>
         <div className="flex gap-4">
           <input
             required
@@ -72,7 +66,7 @@ const Captainsignup = () => {
           />
         </div>
 
-        <h3 className="text-lg mb-2">What's your Email</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Email</h3>
         <input
           required
           type="email"

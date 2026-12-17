@@ -1,5 +1,4 @@
-import React, { createContext } from 'react'
-import { useState } from 'react'
+import { createContext, useState } from 'react'
 export const Userdatacontext = createContext()
 const Usercontext = ({ children }) => {
   const [ridedata, setridedata] = useState({});

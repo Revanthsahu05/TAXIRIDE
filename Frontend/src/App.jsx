@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import { useContext } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Home from './Pages/Home'
 import Userlogin from './Pages/Userlogin'
@@ -101,8 +101,7 @@ axios.interceptors.response.use(
 );
 
 const App = () => {
-  const ans = useContext(Userdatacontext)
-  // console.log(ans)
+  useContext(Userdatacontext)
   return (
     <div>
       <Routes>

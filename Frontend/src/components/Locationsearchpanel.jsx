@@ -1,4 +1,3 @@
-import React from 'react'
 import "remixicon/fonts/remixicon.css";
 const Locationsearchpanel = (props) => {
   // console.log(props);

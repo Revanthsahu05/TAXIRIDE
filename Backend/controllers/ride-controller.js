@@ -31,7 +31,7 @@ module.exports.createride = async (req, res, next) => {
                 data: rideuser
             });
         });
-    } catch (error) {
+    } catch (_error) {
         return res.status(404).json({ message: 'ride creation error' })
     }
 }
@@ -44,7 +44,7 @@ module.exports.getfare = async (req, res, next) => {
     try {
         const fare = await rideservice.getfare(pickup, drop);
         return res.status(200).json(fare);
-    } catch (error) {
+    } catch (_error) {
         return res.status(404).json({ message: 'fare calculation error' })
     }
 }

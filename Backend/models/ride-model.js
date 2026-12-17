@@ -46,9 +46,6 @@ const rideschema = new mongoose.Schema({
         select: false,
         required: true
     },
-    distance: {
-        type: Number
-    },
     completedAt: {
         type: Date,
         default: null

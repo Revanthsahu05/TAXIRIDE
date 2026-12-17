@@ -1,5 +1,3 @@
-import React from "react";
-
 const ErrorPage = (props) => {
 
   return (
@@ -12,7 +10,7 @@ const ErrorPage = (props) => {
           No Taxis Available
         </h1>
         <p className="text-gray-600 mb-8">
-          Sorry, we couldn't find any taxis to your selected destination.
+          Sorry, we couldn&apos;t find any taxis to your selected destination.
         </p>
         <button
           onClick={() => {

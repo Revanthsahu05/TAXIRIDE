@@ -107,7 +107,7 @@ module.exports.startride = async (rideid, otp, captainid) => {
     throw new Error("Ride not found")
   }
   if (ride.otp !== otp) {
-    throw new error("Invalid Otp")
+    throw new Error("Invalid Otp")
   }
   if (ride.status !== 'accepted') {
     throw new Error("Ride already started")

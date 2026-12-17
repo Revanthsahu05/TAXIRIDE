@@ -1,4 +1,3 @@
-const dbgr = require("debug")("auth-middleware:middleware");
 const jwt = require("jsonwebtoken");
 const usermodel = require("../models/user-model");
 const captainModel = require("../models/captain-model");
@@ -23,7 +22,7 @@ module.exports.auth = async (req, res, next) => {
     }
     req.user = user;
     next();
-  } catch (error) {
+  } catch (_error) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 };
@@ -48,7 +47,7 @@ module.exports.authcaptain = async (req, res, next) => {
     }
     req.captain = captain;
     next();
-  } catch (error) {
+  } catch (_error) {
     return res.status(401).json({ message: "unauthorized" });
   }
 };

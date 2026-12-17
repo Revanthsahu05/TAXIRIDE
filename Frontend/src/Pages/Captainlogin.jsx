@@ -1,14 +1,11 @@
-import React from "react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import home from "../assets/home.png";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 const Captainlogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
-  const [captaindata, setcaptaindata] = useState({});
   const submitHandler = async (e) => {
     e.preventDefault(); //prevent default form submissions
     try {
@@ -20,8 +17,6 @@ const Captainlogin = () => {
         `${import.meta.env.VITE_BASE_URL}/captain/login`,
         captain);
       if (response.status === 200) {
-        const data = response.data
-        setcaptaindata(data.captain)
         navigate("/captain-home");
       }
       setEmail("");
@@ -44,7 +39,7 @@ const Captainlogin = () => {
             className="h-10"
           />
         </div>
-        <h3 className="text-lg mb-2">What's your Email</h3>
+        <h3 className="text-lg mb-2">What&apos;s your Email</h3>
         <input
           required
           value={email}

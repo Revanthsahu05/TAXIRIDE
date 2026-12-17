@@ -147,7 +147,7 @@ function initializeSocket(server) {
         try {
           await redis.del(`captain:${socket.userId}:online`);
           await redis.zrem("captains:locations", socket.userId);
-        } catch (err) {
+        } catch (_err) {
           // Non-blocking cleanup
         }
       }

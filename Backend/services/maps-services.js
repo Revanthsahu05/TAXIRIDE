@@ -66,7 +66,6 @@ module.exports.getsuggest = async (input) => {
   const url = `${MAPS_BASE_URL}/geocoding/${encodedInput}.json?key=${apikey}`;
   try {
     const response = await axios.get(url);
-    const data = response.data;
     const suggestions = response.data.features.map((feature) => ({
       name: feature.text,
       address: feature.place_name,

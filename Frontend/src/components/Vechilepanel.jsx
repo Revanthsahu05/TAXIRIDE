@@ -1,4 +1,3 @@
-import React from "react";
 import ErrorPage from "./Errorpage";
 import Loader from "./Loader";
 

@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { useContext } from 'react';
 import { captaindatacontext } from '../context/Captaincontext';
 
 const CaptainVerification = () => {

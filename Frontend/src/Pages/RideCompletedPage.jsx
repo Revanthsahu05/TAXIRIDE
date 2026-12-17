@@ -27,11 +27,6 @@ function RideCompletedPage() {
     }
   };
 
-  const handlePayOnline = () => {
-    // Add Razorpay logic or redirect here
-    alert("Redirecting to payment gateway...");
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-100">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-[90%] max-w-md text-center">

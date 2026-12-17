@@ -1,11 +1,11 @@
-import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { captaindatacontext } from "../context/Captaincontext";
 import axios from "axios";
 
 const CaptainVehicleInfo = () => {
     const navigate = useNavigate();
-    const { captain, setCaptain } = useContext(captaindatacontext);
+    const { setCaptain } = useContext(captaindatacontext);
 
     const [vechilecolor, setvechilecolor] = useState("");
     const [vechileplate, setvechileplate] = useState("");

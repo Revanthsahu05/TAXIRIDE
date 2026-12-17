@@ -14,7 +14,7 @@ import Captainprotectwrapper from './Pages/Captainprotectwrapper'
 import Riding from './Pages/Riding'
 import Captainriding from './components/Captainriding'
 import RideCompletedPage from './Pages/RideCompletedPage'
-import RideCancelledPage from './Pages/RideCancelledPage.JSX'
+import RideCancelledPage from './Pages/RideCancelledPage'
 import CaptainVehicleInfo from './Pages/CaptainVehicleInfo'
 import UserVerification from './Pages/UserVerification';
 import CaptainVerification from './Pages/CaptainVerification';

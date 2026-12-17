@@ -198,5 +198,7 @@ module.exports = {
   sendmessagetosocketid,
   sendMessageToUser,
   sendMessageToCaptain,
+  parseCookies,
+  resolveSocketUserId,
 };
 

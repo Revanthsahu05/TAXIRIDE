@@ -1,0 +1,156 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, v1]
+  pull_request:
+    branches: [main, v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# Cancel older workflow runs on the same branch when new commits are pushed
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-test:
+    name: Backend Lint & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm --prefix Backend ci
+
+      - name: Lint backend code
+        run: npm --prefix Backend run lint
+
+      - name: Run backend test suite
+        run: npm --prefix Backend test
+
+  frontend-build:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix Frontend ci
+
+      - name: Lint frontend code
+        run: npm --prefix Frontend run lint
+
+      - name: Build frontend bundle
+        env:
+          VITE_MAPS_API_KEY: ${{ secrets.VITE_MAPS_API_KEY }}
+        run: npm --prefix Frontend run build
+
+  docker-build:
+    name: Docker Build & Registry Push
+    needs: [backend-test, frontend-build]
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      image_latest: ${{ steps.meta.outputs.image_latest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR image tags
+        id: meta
+        run: |
+          IMAGE_NAME="ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          echo "image_tag=${IMAGE_NAME}:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "image_latest=${IMAGE_NAME}:latest" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push multi-stage Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          tags: |
+            ${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_latest }}
+          build-args: |
+            VITE_MAPS_API_KEY=${{ secrets.VITE_MAPS_API_KEY }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: [docker-build]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull secrets from AWS SSM & restart container on EC2
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_TAG: ${{ needs.docker-build.outputs.image_tag }}
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,IMAGE_TAG
+          script: |
+            set -e
+            aws ssm get-parameter --region ap-south-1 --name /quickride/prod/env --with-decryption --query Parameter.Value --output text > /opt/quickride/.env
+            chmod 600 /opt/quickride/.env
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull "$IMAGE_TAG"
+
+            docker rm -f quickride-app || true
+            docker run -d \
+              --name quickride-app \
+              --restart unless-stopped \
+              -p 127.0.0.1:4000:4000 \
+              --env-file /opt/quickride/.env \
+              "$IMAGE_TAG"
+
+            docker logout ghcr.io || true
+            docker image prune -f
+
+            for i in $(seq 1 15); do
+              if curl -fsS http://127.0.0.1:4000/health; then
+                echo "Deployment healthy!"
+                exit 0
+              fi
+              sleep 2
+            done
+
+            echo "Healthcheck failed! Container logs:"
+            docker logs --tail 50 quickride-app
+            exit 1

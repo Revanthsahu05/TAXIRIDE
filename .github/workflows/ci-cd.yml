@@ -141,7 +141,7 @@ jobs:
               "$IMAGE_TAG"
 
             docker logout ghcr.io || true
-            docker image prune -f
+            docker image prune -af
 
             for i in $(seq 1 15); do
               if curl -fsS http://127.0.0.1:4000/health; then

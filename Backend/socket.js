@@ -145,8 +145,12 @@ function initializeSocket(server) {
       console.log(`[Socket] Client disconnected: ${socket.id} (${socket.userType || 'guest'} ${socket.userId || ''}, reason: ${reason})`);
       if (socket.userType === "captain" && socket.userId) {
         try {
-          await redis.del(`captain:${socket.userId}:online`);
-          await redis.zrem("captains:locations", socket.userId);
+          const roomSockets = await io.in(`captain:${socket.userId}`).fetchSockets();
+          const hasOtherActiveSocket = roomSockets.some((s) => s.id !== socket.id);
+          if (!hasOtherActiveSocket) {
+            await redis.del(`captain:${socket.userId}:online`);
+            await redis.zrem("captains:locations", socket.userId);
+          }
         } catch (_err) {
           // Non-blocking cleanup
         }

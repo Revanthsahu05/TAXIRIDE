@@ -74,25 +74,41 @@ const Captainhome = () => {
   }, []);
 
   useEffect(() => {
-    if (location && captain && captain._id) {
-      socket.emit('update-location-captain', {
-        captainid: captain._id,
-        location: location
-      });
-    }
-  }, [location, captain]);
+    if (!location || !captain?._id) return;
+
+    const emitLocation = () => {
+      if (socket.connected) {
+        socket.emit('update-location-captain', {
+          captainid: captain._id,
+          location,
+        });
+      }
+    };
+
+    emitLocation();
+    socket.on("connect", emitLocation);
+    const heartbeat = setInterval(emitLocation, 15000);
+
+    return () => {
+      socket.off("connect", emitLocation);
+      clearInterval(heartbeat);
+    };
+  }, [location, captain, socket]);
   useEffect(() => {
-    socket.on("new-ride", (data) => {
+    const handleNewRide = (data) => {
       setride(data);
       setridepopup(true);
-    });
-  }, []);
+    };
+    socket.on("new-ride", handleNewRide);
+    return () => socket.off("new-ride", handleNewRide);
+  }, [socket, setride]);
   useEffect(() => {
     const handleRideCancelled = (ride) => {
       navigate("/cancelride", { state: { ride } });
     };
     socket.on("ridecancelled", handleRideCancelled);
-  }, []);
+    return () => socket.off("ridecancelled", handleRideCancelled);
+  }, [socket, navigate]);
 
   async function confirmride() {
     try {
